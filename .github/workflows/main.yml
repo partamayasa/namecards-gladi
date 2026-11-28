@@ -1,0 +1,52 @@
+name: CI/CD Kartu Nama
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test-cards:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+      - name: Jalankan validasi
+        run: ./scripts/test-cards.sh
+
+  deploy-ssh:
+    needs: test-cards  # Syarat wajib lolos tes
+    # Deploy hanya jalan bila variabel repo DEPLOY_ENABLED = true
+    # (Settings -> Secrets and variables -> Actions -> Variables).
+    # Tanpa variabel itu (termasuk di repo fork peserta) job ini dilewati (skipped).
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+      - name: Buat halaman daftar kartu
+        run: python3 scripts/build-index.py
+      - name: Kirim kartu ke hosting
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_SERVER }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          source: "cards/*"
+          strip_components: 1
+          target: "${{ secrets.DEPLOY_PATH }}/cards"
+      - name: Kirim halaman depan ke hosting
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_SERVER }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          source: "site/*"
+          strip_components: 1
+          target: "${{ secrets.DEPLOY_PATH }}"
