@@ -1,0 +1,9 @@
+# Materi 04: STAGING (port 8081) di folder ~/namecards-staging
+# Simpan di server, lalu ganti `partamayasa` dengan nama akun GitHub-mu (huruf kecil semua).
+# Nilai TAG ditulis otomatis oleh pipeline ke berkas .env di folder yang sama.
+services:
+  web:
+    image: ghcr.io/partamayasa/namecards:${TAG}
+    ports:
+      - "8081:80"
+    restart: unless-stopped

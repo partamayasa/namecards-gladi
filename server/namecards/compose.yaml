@@ -1,4 +1,4 @@
-# Materi 03: server tunggal (port 8080) di folder ~/namecards
+# Materi 04: PRODUCTION (port 8080) di folder ~/namecards
 # Simpan di server, lalu ganti `partamayasa` dengan nama akun GitHub-mu (huruf kecil semua).
 # Nilai TAG ditulis otomatis oleh pipeline ke berkas .env di folder yang sama.
 services:
