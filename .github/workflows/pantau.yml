@@ -1,0 +1,20 @@
+name: Pantau Situs
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # setiap 15 menit
+  workflow_dispatch:          # tombol Run workflow untuk cek manual
+
+jobs:
+  cek-situs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cek production
+        run: curl -fsS --retry 2 -o /dev/null "$URL"
+        env:
+          URL: ${{ secrets.PRODUCTION_URL }}
+      - name: Cek staging
+        if: always()
+        run: curl -fsS --retry 2 -o /dev/null "$URL"
+        env:
+          URL: ${{ secrets.STAGING_URL }}
